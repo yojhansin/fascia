@@ -1,0 +1,345 @@
+/* ============================================================
+   08-routine-builder.css
+   Constructor de rutinas: mapa muscular interactivo
+   (líneas originales 1569-1899 de style.css)
+   ============================================================ */
+
+/* ══════════════════════════════════════════════
+   RUTINAS — body-muscles + Builder
+══════════════════════════════════════════════ */
+
+/* Topbar */
+.rutinas-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;background:var(--bg2);border-bottom:1px solid var(--line);
+  flex-shrink:0;gap:12px;flex-wrap:wrap;
+}
+
+/* iOS pill tab */
+.rutinas-tab-switcher{
+  display:flex;gap:2px;background:var(--bg4);border:1px solid var(--line2);
+  border-radius:12px;padding:3px;
+}
+.rtab{
+  padding:6px 16px;border:none;border-radius:10px;cursor:pointer;
+  font-family:var(--font-display);font-size:0.72rem;letter-spacing:0.08em;
+  text-transform:uppercase;transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  background:transparent;color:var(--text4);display:flex;align-items:center;gap:6px;
+}
+.rtab-active{
+  background:var(--coral)!important;color:var(--bg)!important;
+  box-shadow:0 2px 10px rgba(255,106,61,0.35);
+}
+/* Transición suave al cambiar entre "Crear / Rutinas / Biblioteca"
+   (antes era un salto instantáneo de display:none a block) */
+.tab-panel-fade{animation:fadeIn 0.22s ease}
+
+/* Layout panels */
+.rutinas-left-panel{
+  width:100%;flex:1;
+  display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;
+}
+
+/* body-muscles wrapper — se agranda con clamp() para dar el máximo espacio
+   posible al modelo en cualquier tamaño de pantalla, sin desbordar */
+.bm-viewer-wrap{
+  flex:1;min-height:clamp(400px, 64dvh, 720px);display:flex;flex-direction:column;
+  background:var(--bg);position:relative;padding-bottom:4px;
+}
+.bm-view-toggle{
+  display:flex;gap:3px;padding:8px 12px 4px;background:var(--bg2);
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.bm-vtbtn{
+  flex:1;padding:6px 0;border:1px solid var(--line2);border-radius:8px;
+  background:var(--bg3);color:var(--text3);font-family:var(--font-display);
+  font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;
+  transition:all 0.2s;
+}
+.bm-vtbtn-active{
+  background:var(--coral)!important;color:var(--bg)!important;border-color:var(--coral)!important;
+  box-shadow:0 2px 8px rgba(255,106,61,0.3);
+}
+.bm-hint{
+  flex-shrink:0;padding:5px 12px;background:rgba(255,106,61,0.06);
+  border-top:1px solid rgba(255,106,61,0.12);font-size:0.68rem;color:var(--text4);
+  text-align:center;letter-spacing:0.03em;
+  min-height:28px;display:flex;align-items:center;justify-content:center;
+}
+/* Estado "editando <día>" — mismo elemento, más visible, sin ocupar más alto */
+.bm-hint.bm-hint-active{
+  background:rgba(255,106,61,0.12);border-top-color:rgba(255,106,61,0.3);
+  color:var(--coral2);font-weight:600;
+}
+
+/* react-muscle-highlighter SVG overrides */
+#bmChartContainer,
+#bmSessionContainer,
+#athVolFront,
+#athVolBack,
+#routinePrevFront,
+#routinePrevBack{
+  overflow:hidden;
+  /* Valor de respaldo antes de que corra el JS; bmReserveSpaceForOverlays()
+     mide el alto REAL de la barra flotante de resumen (que crece o se
+     achica según cuántos músculos/ejercicios haya) y ajusta este padding
+     dinámicamente, para que esa barra nunca tape músculos tocables
+     (glúteos, isquios, gemelos) en la parte baja del modelo. */
+  padding-bottom:16px;
+  box-sizing:border-box;
+  transition:padding-bottom 0.2s ease;
+}
+/* El modelo usa TODO el espacio disponible en ambos ejes; preserveAspectRatio
+   propio del SVG (xMidYMid meet, por defecto) se encarga de no deformarlo.
+   Antes se forzaba solo por altura (width:auto) y en pantallas angostas
+   el dibujo quedaba innecesariamente chico, achicando cada músculo. */
+#bmChartContainer svg,
+#bmSessionContainer svg,
+#athVolFront svg,
+#athVolBack svg,
+#routinePrevFront svg,
+#routinePrevBack svg{
+  display:block;
+  margin:0 auto;
+  width:100% !important;
+  height:100% !important;
+  max-width:100%;
+  max-height:100%;
+}
+#bmChartContainer path,
+#bmSessionContainer path{
+  transition:fill 0.35s ease, opacity 0.2s ease;
+}
+#bmChartContainer path,
+#bmSessionContainer path{
+  cursor:pointer; /* también habilita el estado :active en iOS Safari para elementos sin listener nativo */
+  transition:filter 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#bmChartContainer path:active,
+#bmSessionContainer path:active{
+  filter:brightness(1.35);
+  opacity:0.85;
+}
+#bmChartContainer path.bm-path-active,
+#bmSessionContainer path.bm-path-active{
+  filter:brightness(1.35);
+  opacity:0.85;
+}
+.bm-loading{
+  color:var(--text4);font-size:0.78rem;text-align:center;padding:24px;
+}
+.bm-load-error{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  text-align:center;padding:28px 20px;color:var(--text3);
+}
+.bm-load-error i.fa-triangle-exclamation{font-size:1.4rem;color:var(--amber)}
+.bm-load-error p{margin:0;font-size:0.82rem}
+.bm-load-error-sub{font-size:0.72rem!important;color:var(--text4)}
+
+/* Buttons */
+.btn-ghost-xs{
+  background:var(--surf2);border:none;color:var(--text3);
+  border-radius:10px;padding:6px 11px;font-family:var(--font-display);
+  font-size:0.64rem;letter-spacing:0.08em;cursor:pointer;text-transform:uppercase;
+  transition:all 0.18s;box-shadow:var(--neu-raised);
+}
+.btn-ghost-xs:hover{color:var(--coral);box-shadow:var(--neu-raised-hover)}
+.btn-ghost-xs:active{box-shadow:var(--neu-pressed)}
+.btn-finalizar{
+  background:var(--coral);border:none;color:var(--bg);border-radius:10px;
+  padding:8px 16px;font-family:var(--font-display);font-size:0.7rem;
+  letter-spacing:0.08em;cursor:pointer;text-transform:uppercase;transition:all 0.2s;
+  box-shadow:var(--neu-raised-accent);
+}
+.btn-finalizar.disabled{opacity:0.35;pointer-events:none;box-shadow:none}
+.btn-finalizar:hover:not(.disabled){background:var(--coral2);box-shadow:var(--neu-raised-accent)}
+.btn-finalizar:active:not(.disabled){box-shadow:var(--neu-pressed-accent)}
+
+/* Empty-state hint — chat-style bubble, anchored top-left so it doesn't cover the body map */
+.builder-empty-float{
+  position:absolute;left:14px;top:14px;max-width:240px;
+  display:flex;flex-direction:column;gap:6px;
+  padding:12px 14px;text-align:left;
+  background:rgba(28,28,40,0.92);border:1px solid var(--line2);
+  border-radius:16px 16px 16px 4px;
+  box-shadow:var(--shadow-lg);
+  pointer-events:none;z-index:5;
+  animation:bubbleIn 0.35s ease;
+}
+.builder-empty-float::after{
+  content:'';position:absolute;left:16px;bottom:-7px;width:14px;height:14px;
+  background:rgba(28,28,40,0.92);border:1px solid var(--line2);
+  border-top:none;border-right:none;border-radius:0 0 0 4px;
+  transform:rotate(-45deg);
+}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(-8px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* Se quitó la animación de flotación infinita (bubbleFloat) y el blur:
+   eran puramente decorativos y consumen GPU en celulares más limitados
+   justo mientras el usuario intenta tocar músculos con precisión. */
+.builder-empty-close{
+  position:absolute;top:6px;right:6px;width:20px;height:20px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--glass2);border:none;border-radius:50%;
+  color:var(--text3);font-size:0.6rem;cursor:pointer;
+  pointer-events:auto;transition:all 0.15s ease;
+}
+.builder-empty-close:hover{background:var(--glass3);color:var(--text)}
+.builder-empty-head{display:flex;align-items:center;gap:8px;padding-right:14px}
+.builder-empty-icon{
+  font-size:1.3rem;line-height:1;
+  filter:drop-shadow(0 0 8px rgba(255,106,61,0.25));
+}
+.builder-empty-title{
+  font-family:var(--font-display);font-size:0.78rem;color:var(--text2);
+  letter-spacing:0.06em;text-transform:uppercase;
+}
+.builder-empty-sub{font-size:0.74rem;color:var(--text4);line-height:1.5}
+
+/* Summary bar, floating over body map */
+.builder-summary-float{
+  display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:6;
+  background:rgba(15,15,21,0.96);border:1px solid var(--line2);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  padding:12px 14px;gap:10px;flex-direction:column;
+  max-height:min(48dvh, 340px);overflow-y:auto;
+}
+.builder-summary-stats{display:flex;gap:14px;justify-content:center}
+.builder-summary-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.sum-chip{
+  background:var(--coral-mute);border:1px solid var(--danger-border);color:var(--coral2);
+  border-radius:20px;padding:3px 10px;font-size:0.68rem;cursor:pointer;transition:all 0.15s;
+}
+.sum-chip:hover{background:var(--coral);color:var(--bg)}
+.builder-summary-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-top:1px solid var(--line);padding-top:10px;
+}
+.builder-header-status{font-size:0.78rem;color:var(--text3)}
+
+/* Summary stats */
+.sum-stat{text-align:center}
+.sum-num{font-family:var(--font-display);font-size:1.3rem;color:var(--coral);line-height:1}
+.sum-lbl{font-size:0.58rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.1em;margin-top:1px}
+
+/* ── iPhone-style Muscle Cards ── */
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardPop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes cardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+.mc{
+  background:var(--surf);border:1px solid var(--line2);border-radius:18px;
+  overflow:hidden;animation:cardIn 0.32s cubic-bezier(0.34,1.56,0.64,1);
+  transition:box-shadow 0.2s,border-color 0.2s;
+}
+.mc:hover{box-shadow:0 4px 24px rgba(0,0,0,0.4)}
+.mc.mc-done{border-color:rgba(48,209,88,0.4);box-shadow:0 0 0 1px rgba(48,209,88,0.08)}
+.mc.mc-editing{border-color:rgba(255,106,61,0.45);box-shadow:0 0 0 2px rgba(255,106,61,0.08)}
+
+.mc-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px 10px;background:var(--bg3);border-bottom:1px solid var(--line);
+  touch-action:none; /* gesto de deslizar hacia abajo para cerrar: evita que compita con el scroll */
+}
+.modal-muscle .mc-head{
+  margin:-28px -24px 16px;border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+}
+@media(min-width:640px){
+  .modal-muscle .mc-head{margin:-28px -28px 16px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+}
+.modal-muscle .mc-body{padding:0}
+.modal-muscle .mc-body>*+*{margin-top:10px}
+.mc-icon{
+  width:30px;height:30px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;
+}
+.mc-name{
+  font-family:var(--font-display);font-size:0.9rem;letter-spacing:0.07em;
+  text-transform:uppercase;color:var(--text);flex:1;margin:0 8px;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.mc-badge{
+  font-size:0.64rem;padding:2px 9px;border-radius:6px;
+  font-family:var(--font-display);letter-spacing:0.06em;white-space:nowrap;
+  flex-shrink:0;
+}
+.mc-badge-done{background:rgba(48,209,88,0.12);border:1px solid rgba(48,209,88,0.3);color:var(--green)}
+.mc-badge-edit{background:rgba(255,106,61,0.1);border:1px solid rgba(255,106,61,0.25);color:var(--coral)}
+.mc-body{padding:11px 14px}
+
+/* Suggestion chips */
+.mc-suggest-label{font-size:0.6rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--font-display);margin-bottom:6px}
+.mc-suggest-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.mc-chip{
+  padding:4px 10px;background:var(--bg4);border:1px solid var(--line2);
+  border-radius:20px;font-size:0.72rem;color:var(--text3);cursor:pointer;
+  transition:all 0.15s;font-family:var(--font-body);
+}
+.mc-chip:hover{background:var(--coral-pale);border-color:rgba(255,106,61,0.3);color:var(--coral)}
+
+/* Exercise row */
+.mc-ex{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;
+  background:var(--bg3);border:1px solid var(--line);border-radius:11px;
+  margin-bottom:6px;transition:border-color 0.15s,box-shadow 0.15s,transform 0.15s;
+  box-shadow:var(--shadow-sm);
+}
+.mc-ex:hover{border-color:var(--line2);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.mc-ex-num{
+  width:22px;height:22px;border-radius:50%;background:var(--coral-mute);
+  border:1px solid rgba(255,106,61,0.3);display:flex;align-items:center;
+  justify-content:center;font-family:var(--font-display);font-size:0.68rem;
+  color:var(--coral2);flex-shrink:0;
+}
+.mc-ex-name{font-size:0.8rem;color:var(--text2);flex:1;font-weight:500}
+.mc-ex-meta{font-size:0.68rem;color:var(--text4);font-family:var(--font-mono);white-space:nowrap}
+.mc-ex-del{
+  background:none;border:none;color:var(--text5);cursor:pointer;
+  font-size:0.75rem;padding:2px 4px;border-radius:5px;transition:color 0.15s;flex-shrink:0;
+}
+.mc-ex-del:hover{color:var(--coral)}
+
+/* Add exercise button */
+.mc-add-btn{
+  width:100%;background:none;border:1.5px dashed rgba(255,106,61,0.22);
+  color:rgba(255,106,61,0.45);border-radius:11px;padding:7px;font-size:0.72rem;
+  cursor:pointer;margin-top:6px;transition:all 0.18s;
+  font-family:var(--font-display);letter-spacing:0.07em;text-transform:uppercase;
+}
+.mc-add-btn:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-pale)}
+
+/* Inline exercise form */
+.mc-form{
+  background:var(--bg4);border:1px solid rgba(255,106,61,0.2);border-radius:11px;
+  padding:12px;margin-top:8px;animation:cardIn 0.2s ease;
+}
+.mc-form-row{display:grid;gap:8px;margin-bottom:8px}
+.mc-form-row.cols2{grid-template-columns:1fr 1fr}
+.mc-form-row.cols3{grid-template-columns:1fr 1fr 1fr}
+.mc-form-row.cols1{grid-template-columns:1fr}
+.mc-field label{
+  font-size:0.58rem;font-weight:700;color:var(--text4);text-transform:uppercase;
+  letter-spacing:0.1em;display:block;margin-bottom:3px;
+}
+.mc-field input,.mc-field select{
+  width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--text);
+  border-radius:9px;padding:7px 10px;font-family:var(--font-body);font-size:1rem;
+  outline:none;transition:border-color 0.18s,box-shadow 0.18s;
+  -webkit-appearance:none;touch-action:manipulation;
+}
+.mc-field input:focus,.mc-field select:focus{
+  border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,106,61,0.1);
+}
+.mc-form-actions{display:flex;gap:7px;margin-top:10px}
+.mc-form-save{
+  flex:1;background:var(--coral);border:none;color:var(--bg);border-radius:9px;
+  padding:8px;font-family:var(--font-display);font-size:0.7rem;letter-spacing:0.08em;
+  cursor:pointer;text-transform:uppercase;transition:all 0.18s;
+}
+.mc-form-save:hover{background:var(--coral2)}
+.mc-form-cancel{
+  background:var(--bg3);border:1px solid var(--line);color:var(--text3);
+  border-radius:9px;padding:8px 14px;font-family:var(--font-display);font-size:0.7rem;
+  letter-spacing:0.08em;cursor:pointer;text-transform:uppercase;
+}
+

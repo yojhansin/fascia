@@ -1,0 +1,226 @@
+/* ============================================================
+   07-responsive-glass.css
+   Responsive general + efecto glass
+   (líneas originales 1387-1568 de style.css)
+   ============================================================ */
+
+/* ─────────────────────────────────
+   RESPONSIVE
+───────────────────────────────── */
+@media(max-width:900px){
+  .dash-grid,.dash-grid-3,.dash-hero{grid-template-columns:1fr}
+  .hero-chart-canvas-wrap{min-height:200px}
+  .cal-layout{grid-template-columns:1fr}
+  .cal-agenda-col{position:static}
+  .cal-agenda-card{max-height:none}
+  .cal-day{height:76px}
+
+  /* RUTINAS */
+  .rutinas-topbar{padding:10px 14px}
+  .rutinas-topbar>div{flex-wrap:wrap}
+
+  /* GRIDS internos de modales */
+  .modal-wide{max-width:100%}
+}
+@media(max-width:768px){
+  :root{--sidebar:64px}
+  .sidebar{width:64px;min-width:64px}
+  .sidebar .nav-label,
+  .sidebar .collapse-label,
+  .sidebar .sidebar-user{display:none}
+  .sidebar .sidebar-logo{padding:14px 0}
+  .sidebar .logo-icon{width:40px;height:40px}
+  .sidebar .nav-item{padding:10px 0;justify-content:center}
+  .sidebar .collapse-btn{justify-content:center;padding:9px 0}
+  .sidebar-blob{height:40px}
+  .mobile-nav{display:block}
+  .mobile-nav-inner{display:flex}
+  #app{padding-bottom:calc(var(--mobile-nav-height) + var(--mobile-nav-gap) + var(--safe-bottom))}
+  /* FIX: antes el sidebar (modo icono, 64px) sólo se ocultaba por debajo
+     de 480px, mientras el mobile-nav ya aparecía desde 768px. Entre
+     481-768px (tablets en vertical, ej. iPad mini 768px) quedaban DOS
+     barras de navegación activas al mismo tiempo — el riel lateral y
+     la barra inferior — mostrando la misma info duplicada y robando
+     ancho al contenido. Ahora el sidebar se oculta en el mismo punto
+     en que el mobile-nav toma el control, dejando una sola navegación
+     visible en cada tamaño de pantalla. */
+  .sidebar{display:none}
+  .main{margin-left:14px}
+  .view{padding:14px 12px}
+  /* FIX: antes .grid-3/.grid-4 colapsaban a 1 sola columna ya desde
+     768px (tablets incluidas), apilando en una torre angosta datos que
+     tenían espacio de sobra para 2 columnas. .grid-2 se deja igual
+     (ya son 2 columnas, siguen entrando cómodas). Solo se fuerza a 1
+     columna más abajo, en el breakpoint de 480px (teléfonos chicos). */
+  .grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .page-title{font-size:1.5rem}
+  .page-header{flex-direction:column;align-items:stretch;gap:10px}
+  .page-actions{flex-wrap:wrap;gap:6px}
+  .page-actions .btn{flex:1;justify-content:center;min-width:0}
+  .cal-grid{gap:2px}
+  .cal-day{height:50px;padding:5px 4px}
+  .cal-event{display:none}
+  .modal-footer{flex-direction:column-reverse}
+  .modal-footer .btn{width:100%;justify-content:center}
+  .routine-row-actions{width:100%;justify-content:flex-end}
+  /* Grids de 3-4 col dentro de modales → 2 col */
+  [style*="grid-template-columns:2fr 1fr 1fr"],
+  [style*="grid-template-columns:1fr 1fr 1fr 1fr"],
+  [style*="grid-template-columns:1fr 1fr 1fr"]{
+    display:grid;
+    grid-template-columns:1fr 1fr !important;
+  }
+  [style*="grid-template-columns:repeat(4,1fr)"],
+  [style*="grid-template-columns:repeat(3,1fr)"]{
+    grid-template-columns:repeat(2,1fr) !important;
+  }
+
+  /* RUTINAS */
+  .rutinas-topbar .page-title{font-size:1.2rem}
+  .rutinas-tab-switcher{width:100%}
+  .rtab{flex:1;justify-content:center;padding:7px 10px}
+}
+@media(max-width:768px){
+  /* RUTINAS — topbar compacto en vez de 3 filas apiladas */
+  .rutinas-topbar{
+    flex-direction:row;align-items:center;justify-content:space-between;gap:8px;
+    padding:6px 10px;
+  }
+  .rutinas-topbar .page-title,.rutinas-topbar .page-sub{display:none} /* redundante en mobile: ya sabés en qué sección estás */
+  .rutinas-topbar>div{width:auto}
+  .rutinas-topbar>div:first-child{flex:1;min-width:0}
+  .rutinas-tab-switcher{width:100%}
+  .rutinas-topbar .search-wrap{min-width:0;flex:1}
+  .rtab{font-size:0.66rem;padding:7px 8px}
+  .tutorial-help-btn{width:28px;height:28px;font-size:0.68rem}
+}
+@media(max-width:480px){
+  /* .sidebar{display:none} ya se aplica desde 768px, ver arriba */
+  /* Recién en teléfonos angostos (≤480px) baja todo a 1 columna;
+     antes de este punto .grid-3/.grid-4 usan 2 columnas (ver arriba). */
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .athlete-mini-stats{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:1fr}
+  .hero-plan-actions{grid-template-columns:repeat(2,1fr)}
+  .view{padding:10px}
+  .cal-day{height:58px;padding:6px 5px}
+  .cal-toolbar{flex-direction:column;align-items:stretch}
+  .cal-toolbar-filters{width:100%}
+  .cal-toolbar-filters .form-control{flex:1;min-width:0}
+
+  /* Todos los grids en 1 col dentro de modales */
+  [style*="grid-template-columns:2fr 1fr 1fr"],
+  [style*="grid-template-columns:1fr 1fr 1fr 1fr"],
+  [style*="grid-template-columns:1fr 1fr 1fr"],
+  [style*="grid-template-columns:repeat(4,1fr)"],
+  [style*="grid-template-columns:repeat(3,1fr)"]{
+    grid-template-columns:1fr !important;
+  }
+
+  #builderSummaryBar .sum-stat{min-width:0}
+
+  /* Tabla de pagos → scroll horizontal */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  /* Session header en mobile */
+  .session-header{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .session-header .btn{width:100%;justify-content:center}
+}
+
+/* ─────────────────────────────────
+   GLASS EFFECT CARDS (premium)
+───────────────────────────────── */
+.glass-card{
+  background:rgba(26,26,38,0.8);
+  backdrop-filter:blur(16px) saturate(160%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid var(--line2);
+  border-radius:var(--radius);
+}
+
+/* SECTION DIVIDER */
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--line2),transparent);
+  margin:20px 0;
+}
+
+/* PULSE DOT */
+.pulse-dot{
+  width:8px;height:8px;
+  background:var(--green);
+  border-radius:50%;
+  box-shadow:0 0 0 0 rgba(48,209,88,0.4);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(48,209,88,0.4)}
+  70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}
+  100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}
+}
+
+/* HIGHLIGHT ROW */
+.highlight-row{
+  background:linear-gradient(90deg,var(--coral-pale),transparent);
+  border-left:2px solid var(--coral);
+  padding-left:10px;
+  border-radius:0 6px 6px 0;
+}
+
+/* SCROLLABLE CHIP ROW */
+.chip-scroll{
+  display:flex;gap:8px;
+  overflow-x:auto;
+  padding-bottom:4px;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  flex-wrap:nowrap;
+}
+.chip-scroll::-webkit-scrollbar{display:none}
+
+/* LOADING SKELETON */
+.skeleton{
+  background:linear-gradient(90deg,var(--surf) 25%,var(--surf2) 50%,var(--surf) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:6px;
+}
+
+/* iOS-style toggle */
+.toggle{
+  position:relative;
+  width:44px;height:26px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;inset:0;
+  background:var(--bg4);
+  border-radius:999px;
+  transition:background 0.2s;
+}
+.toggle-slider::before{
+  content:'';
+  position:absolute;
+  left:3px;top:3px;
+  width:20px;height:20px;
+  background:#fff;
+  border-radius:50%;
+  box-shadow:0 2px 4px rgba(0,0,0,0.4);
+  transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toggle input:checked + .toggle-slider{background:var(--coral)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(18px)}
+
+/* METRIC VALUE */
+.metric-big{
+  font-family:var(--font-display);
+  font-size:2.6rem;
+  color:var(--coral2);
+  line-height:1;
+  letter-spacing:0.04em;
+}
+

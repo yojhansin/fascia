@@ -1,0 +1,80 @@
+/* ============================================================
+   10-builder-config-days.css
+   Franja de días del constructor (siempre visible, sin gestos)
+   ============================================================ */
+
+/* ══════════════════════════════════════════
+   FRANJA DE DÍAS — reemplaza la vieja "hoja superior" colapsable.
+   Una sola fila, siempre visible, sin animaciones ni gestos que
+   puedan fallar. El botón de engranaje abre el modal de nombre/enfoque.
+══════════════════════════════════════════ */
+.builder-day-strip{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;
+  background:var(--bg2);
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.builder-day-strip::-webkit-scrollbar{display:none;}
+
+.bds-gear{
+  display:flex;align-items:center;gap:6px;
+  flex-shrink:0;max-width:150px;
+  background:var(--surf);border:1px solid var(--line2);border-radius:20px;
+  color:var(--text3);padding:6px 12px;
+  font-family:var(--font-body);font-size:0.72rem;font-weight:600;
+  cursor:pointer;transition:all .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.bds-gear:hover{border-color:var(--coral);color:var(--coral2)}
+.bds-gear i{font-size:0.72rem;flex-shrink:0}
+.bds-gear-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.bds-sep{width:1px;height:20px;background:var(--line);flex-shrink:0}
+
+.bds-days{
+  display:flex;align-items:center;gap:6px;
+  overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;
+}
+.bds-days::-webkit-scrollbar{display:none;}
+
+.bdt-tab{
+  display:flex;align-items:center;gap:4px;
+  padding:6px 12px;
+  border-radius:20px;
+  border:1.5px solid var(--line2);
+  background:transparent;
+  color:var(--text4);
+  font-size:0.72rem;font-weight:600;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:all .18s ease;
+  font-family:var(--font-body);
+  min-height:32px;
+  -webkit-tap-highlight-color:transparent;
+}
+.bdt-tab:hover{
+  border-color:var(--coral);color:var(--coral2);
+  background:rgba(255,106,61,0.06);
+}
+.bdt-tab--on{
+  border-color:var(--coral);
+  background:rgba(255,106,61,0.1);
+  color:var(--coral2);
+}
+.bdt-tab--current{
+  border-color:var(--coral2);
+  background:var(--coral2);
+  color:#fff;
+  box-shadow:0 2px 10px rgba(255,106,61,0.35);
+}
+.bdt-cnt{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:50%;
+  background:rgba(255,255,255,0.25);
+  font-size:0.6rem;font-weight:700;
+}
+.bdt-tab--on:not(.bdt-tab--current) .bdt-cnt{
+  background:rgba(255,106,61,0.2);color:var(--coral2);
+}

@@ -1,0 +1,244 @@
+/* ============================================================
+   11-mobile-touch.css
+   Touch targets + rediseño móvil (rutinas y sesión en vivo)
+   (líneas originales 2115-2273 de style.css)
+   ============================================================ */
+
+/* ─────────────────────────────────────────────────────────
+   TOUCH TARGETS — dispositivos táctiles (dedo, no mouse)
+   Agranda solo los botones más pequeños/difíciles de tocar,
+   sin tocar el tamaño compacto en escritorio (mouse preciso).
+───────────────────────────────────────────────────────── */
+@media(pointer:coarse){
+  /* Cerrar modales: 32px → 42px */
+  .modal-close{width:42px;height:42px;font-size:0.9rem}
+  .builder-empty-close{width:26px;height:26px}
+
+  /* Botones pequeños en general (editar/eliminar en tarjetas y tablas) */
+  .btn-sm{padding:9px 15px;min-height:38px}
+  .btn-md{min-height:44px}
+
+  /* Botón de ayuda (tutorial) */
+  .tutorial-help-btn{width:38px;height:38px;font-size:0.85rem}
+
+  /* Chips "sugeridos" del constructor de rutinas */
+  .mc-chip{padding:8px 14px;font-size:0.78rem;min-height:36px;display:inline-flex;align-items:center}
+
+  /* Botón "x" para borrar un ejercicio dentro de la tarjeta de músculo:
+     hoy es solo un ícono de 12px sin área de toque real → le damos una
+     caja cuadrada completa, fácil de tocar con el dedo. */
+  .mc-ex-del{
+    width:34px;height:34px;min-width:34px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--bg4);border-radius:9px;font-size:0.85rem;
+  }
+  .mc-ex-del:active{background:var(--coral-pale)}
+
+  /* Guardar/cancelar ejercicio (form inline del constructor) */
+  .mc-form-save,.mc-form-cancel{padding:12px;font-size:0.76rem;min-height:44px}
+  .mc-add-btn,.bmc-add-btn{padding:12px;min-height:44px;font-size:0.78rem}
+
+  /* Toggle Frontal / Posterior del mapa muscular */
+  .bm-vtbtn{padding:11px 0;font-size:0.76rem}
+
+  /* Pestañas Crear / Rutinas / Biblioteca */
+  .rtab{min-height:40px}
+
+  /* Selects y filtros compactos (biblioteca, rutinas) */
+  select.form-control{min-height:42px}
+
+  /* Botón "x" genérico dentro de badges/inputs pequeños de formularios */
+  .modal-close, .btn-danger.btn-sm{-webkit-tap-highlight-color:rgba(255,106,61,0.15)}
+
+  /* Selector de días (Lunes/Martes…) del constructor */
+  .bdt-tab{padding:9px 14px;font-size:0.78rem}
+  .bds-gear{padding:9px 14px;font-size:0.78rem}
+}
+
+/* ─────────────────────────────────────────────────────────
+   RUTINAS — REDISEÑO MÓVIL: cuerpo protagonista + hojas
+   deslizables (bottom/top sheet), estilo iOS. Solo aplica en
+   pantallas angostas; en escritorio el layout queda exactamente
+   igual que antes (config bar + días arriba, panel flotante).
+───────────────────────────────────────────────────────── */
+
+/* Botón toggle oculto en escritorio: el contenido siempre se ve completo, como hoy */
+.builder-sheet-grabber{display:none}
+
+@media(max-width:768px){
+  #tabPanelCrear{overflow:visible}
+
+  /* Topbar de Rutinas más compacto en Crear — solo lo esencial
+     (los tabs Crear/Rutinas/Biblioteca), para dejarle el resto
+     de la pantalla al cuerpo */
+  .rutinas-topbar{padding:8px 12px}
+  .rutinas-topbar .page-sub{display:none}
+
+  /* ░ Franja de días → flota SOBRE el cuerpo en vez de ocupar su
+     propia fila. #tabPanelCrear ya es position:relative, así que
+     esto la ancla arriba del todo del panel sin robarle alto al
+     modelo de abajo. ░ */
+  .builder-day-strip{
+    position:absolute;top:8px;left:8px;right:8px;z-index:6;
+    background:rgba(15,15,21,0.92);
+    border:1px solid var(--line2);border-radius:var(--radius-badge);
+    padding:6px 8px;box-shadow:var(--shadow-md);
+  }
+
+  /* El contenedor principal (modelo + hoja inferior) ahora ocupa
+     TODO el alto disponible del panel — antes competía con la
+     franja de días, que ya no está en el flujo normal */
+  #tabPanelCrear>.builder-main-row{
+    position:absolute!important;top:0;left:0;right:0;bottom:0;
+  }
+  /* ░ Toggle Frontal/Posterior → CONFIRMADO con foto real que la
+     versión flotante (position:absolute encima del cuerpo) quedaba
+     tapando el hombro/trapecio. Vuelve al flujo normal del documento,
+     en su propia fila arriba del modelo — así es estructuralmente
+     imposible que se superponga con la silueta, sea cual sea su
+     tamaño. Solo se le da a .bm-viewer-wrap el padding-top justo
+     para no chocar con la franja de días (que sigue flotando
+     arriba, position:absolute, top:8px, ~46px de alto). */
+  .bm-viewer-wrap{min-height:0!important;height:100%!important;padding-top:60px;display:flex;flex-direction:column}
+  #tabPanelCrear .bm-view-toggle{
+    position:static;width:auto;align-self:center;flex-shrink:0;
+    background:rgba(15,15,21,0.92);margin-bottom:8px;
+    border:1px solid var(--line2);border-radius:var(--radius-badge);
+    padding:4px;border-bottom:none;gap:2px;
+  }
+  #tabPanelCrear .bm-view-toggle .bm-vtbtn{min-height:44px;padding:10px 14px;border-radius:var(--radius-badge);border:none;background:transparent}
+  #tabPanelCrear .bm-view-toggle .bm-vtbtn-active{box-shadow:none}
+  #bmChartContainer{height:100%!important;flex:1;min-height:0}
+  #tabPanelCrear .bm-hint{position:absolute;bottom:calc(48px + env(safe-area-inset-bottom));left:0;right:0;background:rgba(15,15,21,0.9);z-index:4}
+
+  /* En mobile, la guía de "primeros pasos" vive en la hoja inferior, no en una burbuja que tapa el mapa */
+  #builderEmptyHint{display:none!important}
+
+  /* ░ Hoja inferior: resumen + acciones, colapsable con "grabber" ░ */
+  .builder-summary-float{
+    left:0!important;right:0!important;bottom:0!important;
+    border-radius:20px 20px 0 0!important;
+    padding:6px 16px calc(12px + env(safe-area-inset-bottom))!important;
+    box-shadow:0 -8px 30px rgba(0,0,0,0.35);
+  }
+  .builder-sheet-grabber{
+    display:flex;align-items:center;justify-content:center;
+    width:100%;min-height:44px;padding:14px 0;background:none;border:none;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:none; /* evita que el navegador interprete el arrastre como scroll de la página */
+  }
+  .builder-sheet-grabber-bar{width:36px;height:4px;border-radius:3px;background:var(--line2);transition:background .2s}
+  .builder-summary-float.expanded .builder-sheet-grabber-bar{background:var(--coral)}
+  .builder-summary-details{
+    max-height:0;opacity:0;overflow:hidden;
+    transition:max-height 0.32s cubic-bezier(0.4,0,0.2,1),opacity 0.22s ease;
+  }
+  .builder-summary-float.expanded .builder-summary-details{max-height:260px;opacity:1;margin-bottom:8px}
+  .builder-summary-actions{border-top:none;padding-top:4px}
+  .builder-header-status{display:none}
+  .builder-summary-actions{justify-content:flex-end}
+  .builder-summary-actions .btn-ghost-xs{display:none}
+  .builder-summary-float.expanded .builder-summary-actions .btn-ghost-xs{display:inline-flex}
+  #btnFinalizar{flex:1;justify-content:center}
+}
+
+/* ─────────────────────────────────────────────────────────
+   SESIÓN EN VIVO — rediseño móvil inspirado en la referencia:
+   la LISTA de músculos es el control principal (filas grandes,
+   fáciles de tocar con el dedo) y el cuerpo queda como apoyo
+   visual al lado, siempre visible — nada queda escondido detrás
+   de un acordeón que haya que abrir primero.
+───────────────────────────────────────────────────────── */
+.session-sheet{order:1}
+.session-bodymap{order:2}
+.session-sheet-grabber{display:none}
+
+@media(max-width:768px){
+  #view-session{padding-bottom:0!important}
+  body.in-live-session .mobile-nav{display:none!important}
+  body.in-live-session #app{padding-bottom:0!important}
+
+  .session-header{padding:10px 12px;gap:8px}
+  .session-header .session-finish-btn{display:none} /* se reemplaza por la barra fija de abajo */
+
+  .session-body{
+    display:flex;flex-direction:row;align-items:stretch;gap:10px;
+    flex:1;min-height:0;overflow:hidden;
+    padding-bottom:calc(64px + var(--safe-bottom)); /* deja espacio para la barra fija */
+  }
+
+  /* Lista de músculos — columna izquierda, siempre visible,
+     scrollea internamente si hay muchos grupos */
+  .session-sheet{
+    order:1;position:static;background:none;border:none;box-shadow:none;
+    backdrop-filter:none;padding:0;
+    width:38%;min-width:128px;flex-shrink:0;
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .session-sheet-grabber{display:none!important}
+  .session-sheet .session-muscle-list{
+    max-height:none!important;opacity:1!important;overflow-y:auto!important;
+    width:100%;flex-wrap:nowrap;flex-direction:column;padding-bottom:4px;
+  }
+  .session-muscle-btn{padding:12px 10px;min-height:48px;gap:8px}
+  .session-sheet .session-muscle-btn{flex:none;width:100%;min-width:0}
+  .session-muscle-btn span:not(.session-muscle-check):not(.session-muscle-meta){
+    font-size:0.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .session-muscle-meta{display:none} /* la cuenta de ejercicios no entra cómoda en esta columna angosta */
+  .session-muscle-btn i.fa-solid:not(.fa-check){display:none} /* el ícono de músculo se sacrifica por espacio; el check + nombre alcanzan */
+
+  /* Cuerpo — columna derecha, apoyo visual, ya no necesita
+     precisión de tap porque el control real es la lista */
+  .session-bodymap{
+    order:2;flex:1!important;min-width:0;min-height:0!important;
+  }
+  #bmSessionContainer{min-height:0!important;flex:1}
+  /* ░ Toggle Frontal/Posterior → antes vivía apretado dentro de la
+     columna angosta del cuerpo (~200px compartidos con la lista de
+     músculos), con botones de apenas 26px de alto — muy por debajo
+     del mínimo táctil de 44px y fácil de tocar mal.
+     FIX #2 (confirmado con uso real en dispositivo): la primera
+     corrección lo convirtió en pastilla flotante (position:absolute)
+     sobre el modelo — igual que en el constructor, esto terminó
+     tapando el hombro/cuello y bloqueando el toque ahí. Se aplica la
+     MISMA corrección definitiva que ya se hizo en el constructor:
+     vuelve al flujo normal, en su propia fila arriba del modelo —
+     estructuralmente imposible que tape nada del cuerpo. ░ */
+  .session-bodymap{padding-top:8px;display:flex;flex-direction:column}
+  .session-bodymap .bm-view-toggle{
+    position:static;width:auto;align-self:center;flex-shrink:0;
+    padding:4px;gap:2px;border-bottom:none;margin-bottom:6px;
+    background:rgba(15,15,21,0.92);
+    border:1px solid var(--line2);border-radius:var(--radius-badge);
+    box-shadow:var(--shadow-sm);
+  }
+  .session-bodymap .bm-view-toggle .bm-vtbtn{
+    flex:none;min-width:44px;min-height:44px;padding:10px 14px;
+    border-radius:var(--radius-badge);border:none;background:transparent;
+  }
+  .session-bodymap .bm-view-toggle .bm-vtbtn-active{box-shadow:none}
+  .session-bodymap .bm-hint{display:none} /* ya no aplica: no se espera que toquen el cuerpo directamente */
+
+  /* Barra fija inferior — "Finalizar Rutina" siempre alcanzable
+     con el pulgar, como el botón píldora de la referencia.
+     FIX: backdrop-filter:blur() sobre un elemento position:fixed es
+     un bug conocido de renderizado en Safari/WebKit móvil (sobre todo
+     en navegadores in-app) — a veces el blur se pinta como un bloque
+     blanco sólido en vez de transparencia difuminada. Se reemplaza
+     por un fondo sólido, sin blur, mismo look pero sin ese riesgo. */
+  .session-finish-bar{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;
+    padding:10px 14px calc(10px + var(--safe-bottom));
+    background:var(--bg2);
+    border-top:1px solid var(--line2);
+  }
+  .session-finish-bar .session-finish-btn{
+    display:flex!important;width:100%;justify-content:center;
+    border-radius:var(--radius-badge);padding:13px 20px;font-size:0.88rem;
+    box-shadow:var(--shadow-sm);
+  }
+}
+@media(min-width:769px){
+  .session-finish-bar{display:none} /* en desktop el botón ya vive en el header */
+}

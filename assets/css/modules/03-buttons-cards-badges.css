@@ -1,0 +1,268 @@
+/* ============================================================
+   03-buttons-cards-badges.css
+   Botones, cards, badges
+   (líneas originales 403-604 de style.css)
+   ============================================================ */
+
+/* ─────────────────────────────────
+   BUTTONS
+───────────────────────────────── */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  border:none;
+  border-radius:var(--radius-btn);
+  cursor:pointer;
+  font-family:var(--font-body);
+  font-size:0.83rem;
+  font-weight:600;
+  transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  white-space:nowrap;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+  overflow:hidden;
+  letter-spacing:0.01em;
+}
+.btn::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(255,255,255,0);
+  transition:background 0.15s;
+  border-radius:inherit;
+}
+.btn:active::after{background:rgba(255,255,255,0.08)}
+.btn:active{transform:scale(0.96)}
+
+.btn-sm{padding:7px 14px;font-size:0.76rem}
+.btn-md{padding:10px 20px}
+.btn-lg{padding:13px 28px;font-size:0.9rem;border-radius:var(--radius-btn)}
+
+.btn-primary{
+  background:var(--coral);
+  color:var(--bg);
+  box-shadow:var(--neu-raised-accent);
+}
+.btn-primary:hover{
+  background:var(--coral2);
+  box-shadow:var(--neu-raised-accent);
+  transform:translateY(-1px) scale(1.01);
+}
+.btn-primary:active{box-shadow:var(--neu-pressed-accent);transform:scale(0.97)}
+
+.btn-secondary{
+  background:var(--surf2);
+  color:var(--text2);
+  border:none;
+  box-shadow:var(--neu-raised);
+}
+.btn-secondary:hover{background:var(--surf2);box-shadow:var(--neu-raised-hover)}
+.btn-secondary:active{box-shadow:var(--neu-pressed)}
+
+.btn-ghost{
+  background:var(--surf2);
+  color:var(--text3);
+  border:none;
+  box-shadow:var(--neu-raised);
+}
+.btn-ghost:hover{color:var(--text2);box-shadow:var(--neu-raised-hover)}
+.btn-ghost:active{box-shadow:var(--neu-pressed)}
+
+.btn-outline{
+  background:var(--surf2);
+  color:var(--text3);
+  border:none;
+  box-shadow:var(--neu-raised);
+}
+.btn-outline:hover{color:var(--coral2);background:var(--surf2);box-shadow:var(--neu-raised-hover)}
+.btn-outline:active{box-shadow:var(--neu-pressed)}
+
+.btn-danger{
+  background:var(--surf2);
+  color:var(--coral);
+  border:none;
+  box-shadow:var(--neu-raised);
+}
+.btn-danger:hover{box-shadow:var(--neu-raised-hover)}
+.btn-danger:active{box-shadow:var(--neu-pressed)}
+
+.btn-danger-solid{
+  background:var(--coral);
+  color:var(--bg);
+  box-shadow:var(--neu-raised-accent);
+}
+.btn-danger-solid:hover{
+  background:var(--coral2);
+  box-shadow:var(--neu-raised-accent);
+  transform:translateY(-1px) scale(1.01);
+}
+.btn-danger-solid:active{box-shadow:var(--neu-pressed-accent);transform:scale(0.97)}
+
+.btn-navy{background:var(--surf2);color:var(--text2);border:none;box-shadow:var(--neu-raised)}
+.btn-navy:hover{box-shadow:var(--neu-raised-hover)}
+.btn-navy:active{box-shadow:var(--neu-pressed)}
+
+/* ─────────────────────────────────
+   CARDS
+───────────────────────────────── */
+.card{
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:26px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color 0.2s,box-shadow 0.2s,transform 0.2s;
+}
+.card-hover:hover{
+  border-color:var(--line2);
+  box-shadow:var(--shadow-md);
+  transform:translateY(-3px);
+  cursor:pointer;
+}
+.card-hover:active{transform:scale(0.98);transition-duration:0.1s}
+
+/* STAT CARDS */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+.stat-card{
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px)}
+.stat-card:active{transform:scale(0.97)}
+.stat-card.accent{
+  border-color:rgba(255,106,61,0.25);
+  box-shadow:var(--shadow-sm),0 0 24px rgba(255,106,61,0.08);
+}
+.stat-card.accent::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--coral),var(--coral3),transparent);
+}
+.stat-card::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,var(--glass),transparent);
+  pointer-events:none;
+}
+
+.stat-label{
+  font-size:0.65rem;
+  font-weight:600;
+  color:var(--text4);
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+  margin-bottom:8px;
+}
+.stat-value{
+  font-family:var(--font-display);
+  font-size:2rem;
+  color:var(--text);
+  line-height:1;
+}
+.stat-sub{color:var(--text5);font-size:0.7rem;margin-top:5px}
+.stat-icon{
+  position:absolute;right:14px;top:14px;
+  font-size:1.3rem;
+  opacity:0.06;
+  color:var(--text);
+}
+
+/* ─────────────────────────────────
+   DASHBOARD STAT CARDS — clase propia, exclusiva del dashboard.
+   No comparte estilos con .stat-card (usada también en Pagos) para
+   no afectar el diseño de otras secciones que no pidieron cambios.
+───────────────────────────────── */
+.dash-stat-card{
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px 18px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s;
+}
+.dash-stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px);border-color:var(--line2)}
+.dash-stat-card:active{transform:scale(0.97)}
+.dash-stat-card.accent{
+  box-shadow:var(--shadow-sm),0 0 24px rgba(255,106,61,0.08);
+}
+.dash-stat-top{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:14px;
+}
+.dash-stat-icon{
+  display:flex;align-items:center;justify-content:center;
+  width:30px;height:30px;flex-shrink:0;
+  border-radius:9px;
+  background:var(--bg3);
+  color:var(--text4);
+  font-size:0.72rem;
+}
+.dash-stat-card.accent .dash-stat-icon{
+  background:linear-gradient(135deg,var(--coral),var(--violet));
+  color:#fff;
+}
+.dash-stat-label{
+  font-size:0.62rem;
+  font-weight:700;
+  color:var(--text4);
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+}
+.dash-stat-value{
+  font-family:var(--font-display);
+  font-size:2.1rem;
+  font-variant-numeric:tabular-nums;
+  color:var(--text);
+  line-height:1;
+  letter-spacing:-0.01em;
+}
+.dash-stat-sub{
+  display:inline-block;
+  color:var(--text4);
+  font-size:0.64rem;
+  font-weight:600;
+  letter-spacing:0.02em;
+  margin-top:9px;
+}
+
+/* ─────────────────────────────────
+   BADGES
+───────────────────────────────── */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 9px;
+  border-radius:var(--radius-badge);
+  font-size:0.65rem;
+  font-weight:600;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  border:1px solid;
+  white-space:nowrap;
+}
+.badge-red{background:var(--danger-bg);color:var(--coral);border-color:var(--danger-border)}
+.badge-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+.badge-white{background:var(--glass);color:var(--text2);border-color:var(--line2)}
+.badge-gray{background:var(--glass);color:var(--text3);border-color:var(--line)}
+.badge-navy{background:rgba(10,132,255,0.08);color:var(--blue);border-color:rgba(10,132,255,0.2)}
+.badge-violet{background:var(--violet-mute);color:var(--violet2);border-color:rgba(142,59,255,0.3)}
+

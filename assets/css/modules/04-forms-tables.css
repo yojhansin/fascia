@@ -1,0 +1,71 @@
+/* ============================================================
+   04-forms-tables.css
+   Formularios y tablas
+   (líneas originales 605-669 de style.css)
+   ============================================================ */
+
+/* ─────────────────────────────────
+   FORMS
+───────────────────────────────── */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{
+  font-size:0.66rem;
+  font-weight:700;
+  color:var(--text3);
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+}
+.form-control{
+  background:var(--glass2);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:var(--radius-sm);
+  padding:11px 14px;
+  font-family:var(--font-body);
+  font-size:1rem; /* ≥ 16px → evita zoom automático en iOS */
+  font-weight:400;
+  outline:none;
+  width:100%;
+  transition:border-color 0.2s,box-shadow 0.2s,background 0.2s;
+  -webkit-appearance:none;
+  touch-action:manipulation;
+}
+.form-control:focus{
+  border-color:var(--coral);
+  box-shadow:0 0 0 3px var(--coral-pale),0 0 12px rgba(255,106,61,0.12);
+  background:var(--glass3);
+}
+.form-control::placeholder{color:var(--text3)}
+select.form-control{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23636366' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+select option{background:var(--bg3);color:var(--text)}
+textarea.form-control{resize:vertical;min-height:80px}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(0.5);cursor:pointer;opacity:0.5}
+
+/* ─────────────────────────────────
+   TABLES
+───────────────────────────────── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.table{width:100%;border-collapse:collapse;background:var(--surf)}
+.table th{
+  text-align:left;
+  padding:12px 16px;
+  font-size:0.65rem;
+  font-weight:700;
+  color:var(--text4);
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+  border-bottom:1px solid var(--line);
+  background:var(--surf2);
+  white-space:nowrap;
+}
+.table td{
+  padding:13px 16px;
+  font-size:0.83rem;
+  color:var(--text2);
+  border-bottom:1px solid var(--line);
+}
+.table tbody tr{transition:background 0.15s;cursor:pointer}
+.table tbody tr:hover{background:var(--glass)}
+.table tbody tr:last-child td{border-bottom:none}
+

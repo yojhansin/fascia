@@ -1,0 +1,290 @@
+/* ============================================================
+   02-layout.css
+   Sidebar y contenido principal
+   (líneas originales 109-402 de style.css)
+   ============================================================ */
+
+/* ─────────────────────────────────
+   SIDEBAR
+───────────────────────────────── */
+.sidebar{
+  width:var(--sidebar);
+  min-width:var(--sidebar);
+  background:var(--surf);
+  backdrop-filter:var(--glass-blur);
+  -webkit-backdrop-filter:var(--glass-blur);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  display:flex;
+  flex-direction:column;
+  transition:width 0.3s cubic-bezier(0.34,1.56,0.64,1),min-width 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;
+  z-index:20;
+  overflow:hidden;
+  margin:14px 0 14px 14px;
+  box-shadow:var(--shadow-md);
+}
+.sidebar.collapsed{width:64px;min-width:64px}
+
+.sidebar-logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.sidebar.collapsed .sidebar-logo{padding:14px 0}
+.sidebar.collapsed .logo-icon{width:36px;height:36px;border-radius:10px}
+
+.logo-icon{
+  width:56px;height:56px;
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  position:relative;overflow:hidden;
+  background:var(--bg3);
+}
+.logo-icon img{
+  width:100%;height:100%;
+  object-fit:contain;
+}
+
+.sidebar-nav{
+  flex:1;
+  padding:12px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ── Active indicator: pill con glow naranja muy suave, independiente
+   de los botones. Se desliza entre los ítems del menú. ── */
+.sidebar-blob{
+  position:absolute;
+  left:2px;right:2px;
+  height:44px;
+  background:linear-gradient(135deg,var(--coral-mute),var(--violet-mute));
+  border:1px solid rgba(255,106,61,0.18);
+  border-radius:var(--radius-badge);
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  box-shadow:0 0 22px rgba(255,106,61,0.16);
+  transition:
+    top 0.55s cubic-bezier(0.34,1.56,0.64,1),
+    transform 0.55s cubic-bezier(0.34,1.56,0.64,1),
+    opacity 0.2s ease;
+  transform-origin:center top;
+}
+.sidebar-blob.show{opacity:1}
+.sidebar.collapsed .sidebar-blob{display:none}
+
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px 18px 13px 14px;
+  border-radius:var(--radius-badge);
+  cursor:pointer;
+  border:none;
+  background:transparent;
+  color:var(--text3);
+  font-family:var(--font-body);
+  font-size:0.83rem;
+  font-weight:500;
+  width:100%;
+  text-align:left;
+  transition:color 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;
+  white-space:nowrap;
+  letter-spacing:0.01em;
+  -webkit-tap-highlight-color:transparent;
+  z-index:1;
+}
+.nav-item:hover{color:var(--text)}
+.nav-item:active{transform:scale(0.98)}
+.nav-item.active{
+  color:var(--coral2);
+  font-weight:600;
+}
+
+.sidebar.collapsed .nav-item{padding:13px 0;justify-content:center;gap:0;border-radius:var(--radius-badge)}
+.sidebar.collapsed .nav-item.active{background:linear-gradient(135deg,var(--coral-mute),var(--violet-mute));box-shadow:0 0 18px rgba(255,106,61,0.16)}
+.sidebar.collapsed .nav-label{display:none}
+
+.nav-badge{
+  background:var(--coral);
+  color:var(--bg);
+  border-radius:6px;
+  font-size:0.6rem;
+  font-weight:700;
+  min-width:18px;
+  height:16px;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 5px;
+  margin-left:auto;
+  letter-spacing:0;
+}
+.sidebar.collapsed .nav-badge{display:none}
+.nav-icon{font-size:0.95rem;flex-shrink:0;width:18px;text-align:center;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1)}
+.nav-item.active .nav-icon{transform:scale(1.08)}
+
+.sidebar-footer{
+  padding:10px 10px calc(14px + var(--safe-bottom));
+  border-top:1px solid var(--line);
+}
+
+.collapse-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;
+  border:none;
+  background:transparent;
+  color:var(--text4);
+  cursor:pointer;
+  border-radius:var(--radius-sm);
+  width:100%;
+  font-size:0.78rem;
+  font-weight:500;
+  transition:all 0.2s;
+  white-space:nowrap;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.sidebar.collapsed .collapse-btn{justify-content:center;padding:9px 0}
+.sidebar.collapsed .collapse-label{display:none}
+.collapse-btn:hover{color:var(--text2);background:var(--glass)}
+
+.sidebar-user{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  margin-top:6px;
+  overflow:hidden;
+  backdrop-filter:blur(8px);
+}
+.sidebar.collapsed .sidebar-user{display:none}
+.sidebar-user p{font-size:0.83rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user span{font-size:0.7rem;color:var(--text4);margin-top:2px;display:block}
+
+/* ─────────────────────────────────
+   MAIN CONTENT
+───────────────────────────────── */
+.main{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  background:transparent;
+  overscroll-behavior:contain;
+  margin:14px 14px 14px 0;
+}
+
+/* VIEWS */
+.view{
+  display:none;
+  padding:24px 20px;
+  max-width:1440px;
+  margin:0 auto;
+  animation:viewIn 0.28s ease-out;
+  will-change:opacity;
+}
+.view.active{display:block}
+/* Cuando GSAP toma el control de la transición entre vistas (ver
+   16-gsap-motion.js), se apaga la animación CSS "viewIn" para que no
+   se reproduzcan las dos animaciones a la vez (una encima de la otra,
+   dando un efecto tembloroso). Si GSAP no llegó a cargar, esta clase
+   nunca se agrega al body y viewIn sigue funcionando como antes. */
+body.gsap-motion .view{animation:none}
+#view-rutinas{padding:0;max-width:100%;height:100%;flex-direction:column;overflow:hidden}
+#view-rutinas.active{display:flex}
+#view-session{padding:12px;max-width:100%;height:100%;overflow-y:auto;overflow-x:hidden}
+#view-session.active{display:flex}
+
+/* ANIMATIONS */
+@keyframes viewIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{
+  from{opacity:0;transform:scale(0.96)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes slideInRight{
+  from{opacity:0;transform:translateX(16px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dashFlow{to{stroke-dashoffset:-18}}
+@keyframes shimmer{
+  0%{background-position:-200% center}
+  100%{background-position:200% center}
+}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 12px rgba(255,106,61,0.2)}
+  50%{box-shadow:0 0 24px rgba(255,106,61,0.4)}
+}
+@keyframes bounceIn{
+  0%{transform:scale(0.85);opacity:0}
+  60%{transform:scale(1.03)}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* STAGGER */
+.stagger>*{animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1) backwards}
+.stagger>*:nth-child(1){animation-delay:0ms}
+.stagger>*:nth-child(2){animation-delay:40ms}
+.stagger>*:nth-child(3){animation-delay:80ms}
+.stagger>*:nth-child(4){animation-delay:120ms}
+.stagger>*:nth-child(5){animation-delay:160ms}
+.stagger>*:nth-child(6){animation-delay:200ms}
+.stagger>*:nth-child(7){animation-delay:240ms}
+.stagger>*:nth-child(8){animation-delay:280ms}
+
+/* PAGE HEADER */
+.page-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom:24px;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.page-title{
+  font-family:var(--font-display);
+  font-size:2.1rem;
+  color:var(--text);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.page-title-bar{
+  width:4px;height:28px;
+  background:linear-gradient(180deg,var(--coral),var(--coral3));
+  border-radius:2px;
+  flex-shrink:0;
+  box-shadow:0 0 12px rgba(255,106,61,0.4);
+}
+.page-sub{
+  color:var(--text4);
+  font-size:0.76rem;
+  margin-top:6px;
+  letter-spacing:0.02em;
+}
+.page-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
